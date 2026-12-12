@@ -1,11 +1,11 @@
 interface ALU_IF;
     logic [7:0]  Operation;
-    logic [31:0] nA, nB, Result;
-    logic        DivisionZero, OpcodeError;
+    logic [31:0] Num0, Num1, Result;
+    logic        OpcodeError;
 
     modport Master (
-        input  Operation, nA, nB,
-        output Result, DivisionZero, OpcodeError
+        input  Operation, Num0, Num1,
+        output Result, OpcodeError
     );
 endinterface
 
@@ -15,27 +15,27 @@ module ALU (
 );
     always_comb begin
         Self.OpcodeError = 0;
-        Self.DivisionZero = 0;
 
         case (Self.Operation)
             default: begin
                 Self.Result = 0;
                 Self.OpcodeError = 1;
             end
-            0: Self.Result = Self.nA + Self.nB;
-            1: Self.Result = Self.nA - Self.nB;
-            2: Self.Result = Self.nA * Self.nB;
+            0: Self.Result = Self.Num0 + Self.Num1;
+            1: Self.Result = Self.Num0 - Self.Num1;
+            2: Self.Result = Self.Num0 * Self.Num1;
 
-            4: Self.Result = Self.nA & Self.nB;
-            5: Self.Result = Self.nA | Self.nB;
-            6: Self.Result = Self.nA ^ Self.nB;
-            7: Self.Result = ~Self.nA;
+            4: Self.Result = Self.Num0 & Self.Num1;
+            5: Self.Result = Self.Num0 | Self.Num1;
+            6: Self.Result = Self.Num0 ^ Self.Num1;
+            7: Self.Result = ~Self.Num0;
 
-            8: Self.Result = Self.nA << Self.nB;
-            9: Self.Result = Self.nA >> Self.nB;
-            10: Self.Result = $unsigned($signed(Self.nA) + $signed(Self.nB));
-            11: Self.Result = $unsigned($signed(Self.nA) - $signed(Self.nB));
-            12: Self.Result = $unsigned($signed(Self.nA) * $signed(Self.nB));
+            8: Self.Result = Self.Num0 << Self.Num1;
+            9: Self.Result = Self.Num0 >> Self.Num1;
+
+            10: Self.Result = $unsigned($signed(Self.Num0) + $signed(Self.Num1));
+            11: Self.Result = $unsigned($signed(Self.Num0) - $signed(Self.Num1));
+            12: Self.Result = $unsigned($signed(Self.Num0) * $signed(Self.Num1));
         endcase
     end
 endmodule
