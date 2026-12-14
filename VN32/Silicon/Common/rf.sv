@@ -5,8 +5,15 @@ interface RF_IF;
     logic [31:0] WriteData, ReadData0, ReadData1;
 
     modport Master (
-        input Clock, Write, WriteAddr, WriteData, ReadAddr0, ReadAddr1,
-        output ReadData0, ReadData1
+        input Clock,
+              Write,
+              WriteAddr,
+              WriteData,
+              ReadAddr0,
+              ReadAddr1,
+
+        output ReadData0,
+               ReadData1
     );
 endinterface
 
@@ -25,4 +32,3 @@ module RF (
         end
     end
 endmodule
-

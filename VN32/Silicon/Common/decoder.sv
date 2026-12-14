@@ -42,7 +42,6 @@ module DCD (
                      MEMWR = 16, MEMRD = 17, NONE  = 18;
     
 
-
     logic [7:0]  TD_Opcode;
     logic [18:0] TD_WriteAddress;
     logic [18:0] TD_ReadAddress0;
