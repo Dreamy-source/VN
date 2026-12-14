@@ -1,0 +1,16 @@
+<?xml version="1" encoding="UTF-8"?>
+<!DOCTYPE gowin-fpga-project>
+<Project>
+    <Template>FPGA</Template>
+    <Version>5</Version>
+    <Device name="GW2AR-18C" pn="GW2AR-LV18QN88C8/I7">gw2ar18c-000</Device>
+    <FileList>
+        <File path="src/alu.sv" type="file.verilog" enable="1"/>
+        <File path="src/decoder.sv" type="file.verilog" enable="1"/>
+        <File path="src/mmu.sv" type="file.verilog" enable="1"/>
+        <File path="src/rbu.sv" type="file.verilog" enable="1"/>
+        <File path="src/rf.sv" type="file.verilog" enable="1"/>
+        <File path="src/top.sv" type="file.verilog" enable="1"/>
+        <File path="src/vn32.cst" type="file.cst" enable="1"/>
+    </FileList>
+</Project>
