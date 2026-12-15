@@ -1,38 +1,61 @@
 module TOP (
-    input  logic Clock,
-    input  logic Reset,
-    output logic LED
+    input  logic Clock
 );
-    ALU_IF ALU_IF ();
-    RF_IF  RF_IF  ();
-    DCD_IF DCD_IF ();
-    MMU_IF MMU_IF ();
-    RBU_IF RBU_IF ();
+    ALU_IF   ALU_IF   ();
+    RF_IF    RF_IF    ();
+    DCD_IF   DCD_IF   ();
+    MMU_IF   MMU_IF   ();
+    IMU_IF   IMU_IF   ();
+    SSMU_IF  SSMU_IF  ();
+    TIMER_IF TIMER_IF ();
+    MMIO_IF  MMIO_IF  ();
 
-    ALU ALU (ALU_IF.Master);
-    RF  RF  (RF_IF.Master);
-    DCD DCD (DCD_IF.Master);
-    MMU MMU (MMU_IF.Master);
-    RBU RBU (RBU_IF.Master);
+    ALU   ALU   (ALU_IF.Master);
+    RF    RF    (RF_IF.Master);
+    DCD   DCD   (DCD_IF.Master);
+    MMU   MMU   (MMU_IF.Master);
+    IMU   IMU   (IMU_IF.Master);
+    SSMU  SSMU  (SSMU_IF.Master);
+    TIMER TIMER (TIMER_IF.Master);
+    MMIO  MMIO  (MMIO_IF.Master);
 
 
-    assign ALU_IF.Operation = DCD_IF.ALU_Operation;
-    assign ALU_IF.Num0      = DCD_IF.ALU_Num0;
-    assign ALU_IF.Num1      = DCD_IF.ALU_Num1;
+    assign ALU_IF.Operation       = DCD_IF.ALU_Operation;
+    assign ALU_IF.Num0            = DCD_IF.ALU_Num0;
+    assign ALU_IF.Num1            = DCD_IF.ALU_Num1;
 
-    assign RF_IF.Clock     = Clock;
-    assign RF_IF.Write     = DCD_IF.RF_Write;
-    assign RF_IF.WriteAddr = DCD_IF.RF_WriteAddr;
-    assign RF_IF.WriteData = DCD_IF.RF_WriteData;
-    assign RF_IF.ReadAddr0 = DCD_IF.RF_ReadAddr0;
-    assign RF_IF.ReadAddr1 = DCD_IF.RF_ReadAddr1;
+    assign RF_IF.Clock            = Clock;
+    assign RF_IF.Write            = DCD_IF.RF_Write;
+    assign RF_IF.WriteAddr        = DCD_IF.RF_WriteAddr;
+    assign RF_IF.WriteData        = DCD_IF.RF_WriteData;
+    assign RF_IF.ReadAddr0        = DCD_IF.RF_ReadAddr0;
+    assign RF_IF.ReadAddr1        = DCD_IF.RF_ReadAddr1;
 
-    assign DCD_IF.Clock        = Clock;
-    assign DCD_IF.RF_ReadData0 = RF_IF.ReadData0;
-    assign DCD_IF.RF_ReadData1 = RF_IF.ReadData1;
+    assign DCD_IF.Clock           = Clock;
+    assign DCD_IF.RF_ReadData0    = RF_IF.ReadData0;
+    assign DCD_IF.RF_ReadData1    = RF_IF.ReadData1;
 
     assign MMU_IF.Clock           = Clock;
-    assign MMU_IF.RollbackEnabled = RBU_IF.RollbackEnabled;
+    assign MMU_IF.RollbackStatus  = SSMU_IF.RollbackStatus;
 
-    assign RBU_IF.Clock = Clock;
+    assign SSMU_IF.Clock          = Clock;
+    assign SSMU_IF.IModeStatus    = MMIO.Mmio[1][0];
+    assign SSMU_IF.IModeState     = MMIO.Mmio[2][0];
+    assign SSMU_IF.RollbackState  = MMIO.Mmio[3][0];
+    assign SSMU_IF.RollbackStatus = MMIO.Mmio[4][0];
+
+    assign TIMER_IF.Clock         = Clock;
+    assign TIMER_IF.IMode         = SSMU_IF.IModeStatus;
+
+    assign IMU_IF.Clock           = Clock;
+    assign IMU_IF.IMode           = SSMU_IF.IModeStatus;
+    assign IMU_IF.TimerIW         = TIMER_IF.TimerIW;
+    assign IMU_IF.TimerIC         = TIMER_IF.TimerIC;
+    assign IMU_IF.TimerIE         = TIMER_IF.TimerIE;
+    assign IMU_IF.ErrorCode       = MMIO.Mmio[5][3:0];
+
+    assign MMIO_IF.Clock          = Clock;
+    assign MMIO_IF.Write          = DCD_IF.MMIO_Write;
+    assign MMIO_IF.WriteAddr      = DCD_IF.MMIO_WriteAddr;
+    assign MMIO_IF.WriteData      = DCD_IF.MMIO_WriteData;
 endmodule
