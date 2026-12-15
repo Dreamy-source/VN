@@ -1,4 +1,4 @@
-// Interrupt Management Unit
+// Interrupts Management Unit
 interface IMU_IF;
     logic Clock;
     logic IMode;
