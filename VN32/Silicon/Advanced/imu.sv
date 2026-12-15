@@ -33,8 +33,8 @@ module IMU (
 
     always_ff @(posedge Self.Clock) begin
         if (Self.MaskVectorWrite) begin
-            // 0: mask
-            // 1: no mask
+            // 0: no mask
+            // 1: mask
             MaskVector[Self.MaskVectorWriteAddr] <= Self.MaskVectorWriteBit;
         end
 
