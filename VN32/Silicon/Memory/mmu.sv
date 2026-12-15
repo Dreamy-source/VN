@@ -2,7 +2,7 @@ interface MMU_IF;
     parameter MemorySlots = 12;  // bits
     parameter MemoryDataPerSlot = 32;
 
-    logic RollbackEnabled;
+    logic RollbackStatus;
 
     logic Clock;
     logic Mode;
@@ -20,7 +20,7 @@ interface MMU_IF;
     logic [MemoryDataPerSlot-1:0] SegmentWriteData_Out;
 
     modport Master (
-        input  RollbackEnabled,
+        input  RollbackStatus,
                Clock,
                Mode,
                Segment,
@@ -49,7 +49,7 @@ module MMU (
                 // Segmentation
                 case (Self.Segment)
                     default: begin
-                        if (Self.RollbackEnabled) begin
+                        if (Self.RollbackStatus) begin
                             Self.SegmentWriteAddr_Out <= 0;
                             Self.SegmentWriteData_Out <= 0;
                         end
@@ -58,7 +58,7 @@ module MMU (
                     end
                     0: begin  // Supervisor
                         if (Self.SegmentWriteAddr == 0) begin
-                            if (Self.RollbackEnabled) begin
+                            if (Self.RollbackStatus) begin
                                 Self.SegmentWriteAddr_Out <= 0;
                                 Self.SegmentWriteData_Out <= 0;
                             end
@@ -73,7 +73,7 @@ module MMU (
                             Self.SegmentWriteAddr_Out <= Self.SegmentWriteAddr;
                             Self.SegmentWriteData_Out <= Self.SegmentWriteData;
                         end else begin
-                            if (Self.RollbackEnabled) begin
+                            if (Self.RollbackStatus) begin
                                 Self.SegmentWriteAddr_Out <= 0;
                                 Self.SegmentWriteData_Out <= 0;
                             end
