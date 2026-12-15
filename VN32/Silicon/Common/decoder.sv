@@ -2,7 +2,7 @@ interface DCD_IF;
     logic        Clock;
 
     // IMEM
-    logic [31:0] Instruction;
+    logic [31:0] IMEM_Instruction;
 
     // ALU
     logic [7:0]  ALU_Operation;
@@ -13,9 +13,15 @@ interface DCD_IF;
     logic [4:0]  RF_WriteAddr, RF_ReadAddr0, RF_ReadAddr1;
     logic [31:0] RF_WriteData, RF_ReadData0, RF_ReadData1;
 
+    // MMIO
+    logic MMIO_Write;
+    logic [7:0] MMIO_WriteAddr;
+    logic [4:0] MMIO_WriteData;
+
+
     modport Master (
         input  Clock,
-               Instruction,
+               IMEM_Instruction,
                RF_ReadData0,
                RF_ReadData1,
 
@@ -27,7 +33,11 @@ interface DCD_IF;
                RF_WriteAddr,
                RF_WriteData,
                RF_ReadAddr0,
-               RF_ReadAddr1
+               RF_ReadAddr1,
+
+               MMIO_Write,
+               MMIO_WriteAddr,
+               MMIO_WriteData
     );
 endinterface
 
@@ -51,7 +61,7 @@ module DCD (
     logic [8:0]  TD_Route;
 
     always_comb begin
-        TD_Opcode       = Self.Instruction[31:24];
+        TD_Opcode       = Self.IMEM_Instruction[31:24];
         TD_WriteAddress = 0;
         TD_ReadAddress0 = 0;
         TD_ReadAddress1 = 0;
@@ -75,37 +85,37 @@ module DCD (
             SUBSG,
             MULSG,
             DIVSG: begin
-                TD_WriteAddress = {14'b0, Self.Instruction[23:19]};
-                TD_ReadAddress0 = {14'b0, Self.Instruction[18:14]};
-                TD_ReadAddress1 = Self.Instruction[13:9];
+                TD_WriteAddress = {14'b0, Self.IMEM_Instruction[23:19]};
+                TD_ReadAddress0 = {14'b0, Self.IMEM_Instruction[18:14]};
+                TD_ReadAddress1 = Self.IMEM_Instruction[13:9];
             end
             NOT: begin
-                TD_WriteAddress = {14'b0, Self.Instruction[23:19]};
-                TD_ReadAddress0 = {14'b0, Self.Instruction[18:14]};
+                TD_WriteAddress = {14'b0, Self.IMEM_Instruction[23:19]};
+                TD_ReadAddress0 = {14'b0, Self.IMEM_Instruction[18:14]};
             end
             MOVE: begin
                 TD_Route = 1;
 
-                TD_WriteAddress = {14'b0, Self.Instruction[23:19]};
-                TD_ReadAddress0 = {14'b0, Self.Instruction[18:14]};
+                TD_WriteAddress = {14'b0, Self.IMEM_Instruction[23:19]};
+                TD_ReadAddress0 = {14'b0, Self.IMEM_Instruction[18:14]};
             end
             IMOVE: begin
                 TD_Route = 1;
 
-                TD_WriteAddress = {14'b0, Self.Instruction[23:19]};
-                TD_Immediate    = Self.Instruction[18:0];
+                TD_WriteAddress = {14'b0, Self.IMEM_Instruction[23:19]};
+                TD_Immediate    = Self.IMEM_Instruction[18:0];
             end
             MEMWR: begin
                 TD_Route = 2;
 
-                TD_WriteAddress = Self.Instruction[23:5];
-                TD_ReadAddress0 = {14'b0, Self.Instruction[4:0]};
+                TD_WriteAddress = Self.IMEM_Instruction[23:5];
+                TD_ReadAddress0 = {14'b0, Self.IMEM_Instruction[4:0]};
             end
             MEMRD: begin
                 TD_Route = 2;
 
-                TD_WriteAddress = {14'b0, Self.Instruction[23:19]};
-                TD_ReadAddress0 = Self.Instruction[18:0];
+                TD_WriteAddress = {14'b0, Self.IMEM_Instruction[23:19]};
+                TD_ReadAddress0 = Self.IMEM_Instruction[18:0];
             end
             NONE: begin
                 // nothing..
@@ -124,6 +134,7 @@ module DCD (
 
     always_ff @(posedge Self.Clock) begin
         Self.RF_Write   <= 0;
+        Self.MMIO_Write <= 0;
 
         RT_Opcode       <= TD_Opcode;
         RT_WriteAddress <= TD_WriteAddress;
@@ -135,7 +146,7 @@ module DCD (
 
         case (RT_Route)
             default: ;
-            0: begin                
+            0: begin  // ALU              
                 Self.RF_ReadAddr0  <= RT_ReadAddress0[4:0];
                 Self.RF_ReadAddr1  <= RT_ReadAddress1[4:0];
 
@@ -143,10 +154,15 @@ module DCD (
                 Self.ALU_Num0      <= Self.RF_ReadData0;
                 Self.ALU_Num1      <= Self.RF_ReadData1; 
             end
-            1: begin
+            1: begin  // RF
                 Self.RF_Write     <= 1;
                 Self.RF_WriteAddr <= RT_WriteAddress[4:0];
                 Self.RF_WriteData <= {13'b0, RT_Immediate};
+            end
+            2: begin  // MMIO
+                Self.MMIO_Write     <= 1;
+                Self.MMIO_WriteAddr <= RT_WriteAddress[7:0];
+                Self.MMIO_WriteData <= RT_Immediate[4:0];
             end
         endcase
     end
