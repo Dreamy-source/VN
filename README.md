@@ -1,2 +1,2 @@
-# VN (Vanilla) — Human-Oriented Processor Architecture
-## Simple, Fast, Logic.
+# VN (Vanilla)
+## Open-Source RISC processor architecture.
