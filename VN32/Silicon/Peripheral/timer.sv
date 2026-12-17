@@ -3,9 +3,9 @@ interface TIMER_IF;
     logic Reset;
     logic CommonEnable;
     logic IMode;
-    logic TimerIW;  // IW (Interrupt Controller Wake-up Mode)
-    logic TimerIE;  // IE (Interrupt End)
-    logic TimerIC;  // IC (Interrupt Continue)
+    logic ControllerIW;  // IW (Interrupt Controller Wake-up Mode)
+    logic ControllerIE;  // IE (Interrupt End)
+    logic ControllerIC;  // IC (Interrupt Continue)
 
     logic [63:0] AdvancedTicks, CommonTicks;
     logic [63:0] AdvancedTarget;
@@ -16,14 +16,15 @@ interface TIMER_IF;
                CommonEnable,
                IMode,
                AdvancedTarget,
-               TimerIW,
-               TimerIC,
+               ControllerIW,
+               ControllerIC,
 
         output CommonTicks,
                AdvancedTicks,
-               TimerIE
+               ControllerIE
     );
 endinterface
+
 
 module TIMER (
     TIMER_IF.Master Self
@@ -33,29 +34,28 @@ module TIMER (
             Self.CommonTicks <= 0;
             Self.AdvancedTicks <= 0;
             
-            Self.TimerIE <= 0;
+            Self.ControllerIE <= 0;
         end else begin
             if (Self.CommonEnable) begin
                 Self.CommonTicks <= Self.CommonTicks + 1;
             end
 
             if (Self.IMode) begin
-                Self.TimerIE <= 0;
+                Self.ControllerIE <= 0;
             end
 
             // IM (Interrupts Mode)
-            if (Self.IMode && Self.TimerIW && Self.TimerIC) begin
+            if (Self.IMode && Self.ControllerIW && Self.ControllerIC) begin
                 if (Self.AdvancedTicks >= Self.AdvancedTarget) begin
-                    Self.TimerIE <= 1;
+                    Self.ControllerIE <= 1;
                     Self.AdvancedTicks <= 0;
                 end else begin
                     Self.AdvancedTicks <= Self.AdvancedTicks + 1;
                 end
             end else begin
                 // NIM (No Interrupts Mode)
-                if ((!Self.IMode) && !Self.TimerIW && !Self.TimerIC) begin
+                if ((!Self.IMode) && !Self.ControllerIW && !Self.ControllerIC) begin
                     if (Self.AdvancedTicks >= Self.AdvancedTarget) begin
-                        Self.TimerIE <= 1;
                         Self.AdvancedTicks <= 0;
                     end else begin
                         Self.AdvancedTicks <= Self.AdvancedTicks + 1;
