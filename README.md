@@ -1,2 +1,2 @@
 # VN
-Vanilla - open-source RISC processor architecture.
+Not ready yet...
