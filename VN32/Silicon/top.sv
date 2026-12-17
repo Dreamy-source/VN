@@ -2,6 +2,8 @@ interface TOP_IF;
     logic Clock;
     logic Reset;
 
+    localparam FirmwareLoader = "memboot.vnx";
+
     modport Master (
         input  Clock,
                Reset
@@ -80,5 +82,5 @@ module TOP (
     assign PC_IF.Clock            = Self.Clock;
 
 
-    initial $readmemh("memboot.vnx", RAM.Ram);
+    initial $readmemh(Self.FirmwareLoader, RAM.Ram);
 endmodule
