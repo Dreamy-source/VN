@@ -1,27 +1,28 @@
 interface TIMER_IF;
     logic Clock;
     logic Reset;
-    logic CommonEnable;
+    logic Enable;
     logic IMode;
+    
     logic ControllerIW;  // IW (Interrupt Controller Wake-up Mode)
     logic ControllerIE;  // IE (Interrupt End)
     logic ControllerIC;  // IC (Interrupt Continue)
 
-    logic [63:0] AdvancedTicks, CommonTicks;
-    logic [63:0] AdvancedTarget;
+    logic [63:0] Ticks;
+    logic [63:0] AdvancedTicks, AdvancedTarget;
 
     modport Master (
         input  Clock,
                Reset,
-               CommonEnable,
                IMode,
-               AdvancedTarget,
+               Enable,
                ControllerIW,
                ControllerIC,
+               AdvancedTarget,
 
-        output CommonTicks,
-               AdvancedTicks,
-               ControllerIE
+        output Ticks,
+               ControllerIE,
+               AdvancedTicks
     );
 endinterface
 
@@ -31,13 +32,13 @@ module TIMER (
 );
     always_ff @(posedge Self.Clock) begin
         if (Self.Reset) begin
-            Self.CommonTicks <= 0;
+            Self.Ticks <= 0;
             Self.AdvancedTicks <= 0;
             
             Self.ControllerIE <= 0;
         end else begin
-            if (Self.CommonEnable) begin
-                Self.CommonTicks <= Self.CommonTicks + 1;
+            if (Self.Enable) begin
+                Self.Ticks <= Self.Ticks + 1;
             end
 
             if (Self.IMode) begin
