@@ -77,6 +77,9 @@ module TOP (
     assign MMIO_IF.WriteData      = DCD_IF.MMIO_WriteData;
 
     assign RAM_IF.Clock           = Self.Clock;
+    assign RAM_IF.Write           = DCD_IF.RAM_Write;
+    assign RAM_IF.WriteAddr       = DCD_IF.RAM_WriteAddr;
+    assign RAM_IF.WriteData       = DCD_IF.RAM_WriteData;
     assign RAM_IF.ReadAddr        = PC_IF.RamAddr[5:0];
 
     assign PC_IF.Clock            = Self.Clock;
