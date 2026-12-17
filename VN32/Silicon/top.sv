@@ -64,9 +64,9 @@ module TOP (
 
     assign IMU_IF.Clock           = Self.Clock;
     assign IMU_IF.IMode           = SSMU_IF.IModeStatus;
-    assign IMU_IF.TimerIW         = TIMER_IF.TimerIW;
-    assign IMU_IF.TimerIC         = TIMER_IF.TimerIC;
-    assign IMU_IF.TimerIE         = TIMER_IF.TimerIE;
+    assign IMU_IF.TimerIW         = TIMER_IF.ControllerIW;
+    assign IMU_IF.TimerIC         = TIMER_IF.ControllerIC;
+    assign IMU_IF.TimerIE         = TIMER_IF.ControllerIE;
     assign IMU_IF.ErrorCode       = MMIO.Mmio[5][3:0];
 
     assign MMIO_IF.Clock          = Self.Clock;
