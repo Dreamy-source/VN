@@ -10,7 +10,7 @@ interface TIMER_INTF;
 
 	modport bus (
 		input clk, rst, en, target,
-		output cnt, irq
+		output cnt, irq, zv
 	);
 endinterface
 
