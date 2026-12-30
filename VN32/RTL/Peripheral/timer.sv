@@ -1,3 +1,5 @@
+`include "../flags.sv"
+
 interface TIMER_INTF;
 	logic clk;
 	logic rst;
@@ -19,11 +21,14 @@ module TIMER (TIMER_INTF.bus bus);
 			bus.irq <= 0;
 			bus.cnt <= 0;
 		end
-		else if (bus.en) begin	
+		else if (bus.en) begin
 			if (bus.cnt >= bus.target) begin
 				bus.irq <= 1;
 				bus.cnt <= 0;
-			end else bus.cnt <= bus.cnt + 1;
+			end else begin
+				bus.cnt <= bus.cnt + 1;
+				bus.irq <= 0;
+			end
 		end else begin
 			bus.irq <= 0;
 			bus.cnt <= 0;
