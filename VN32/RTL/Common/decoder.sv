@@ -1,7 +1,7 @@
 // [Decoder]
 //  This file describes the processor's decoding unit, which routes instruction data to other blocks of the processor.
 //  Describe difficulty: 7/10 [★★★★★★★]
-//  | Reason: many inter-stage (chain) registers & resets, slightly confusing read logic due to 2 memory types (Cache, Register File), easy to accidentally allow multiple-driven ports.
+//  | Reason: many inter-stage (chain) registers & resets, slightly confusing read logic due to 2 memory types (mmio, Register File), easy to accidentally allow multiple-driven ports.
 //  | Recommendation: use any SystemVerilog LSP to quickly check decoder code.
 
 // [License]
@@ -22,12 +22,13 @@ interface DECODER_INTF;
 	parameter [7:0]
 		ADD = 0, SUB = 1, MUL = 2, DIV = 3, AND = 4, OR = 5, XOR = 6, NOT = 7,
 		SHL = 8, SHR = 9, ADDSG = 10, SUBSG = 11, MULSG = 12, DIVSG = 13,
-		MOV = 14, MOVR = 15, MEMWR = 16, MEMRD = 17;
+		MOV = 14, MOVR = 15, MMWR = 16, MMRD = 17;
+		//					 Memory-Mapped
 
-	logic clk;
-	logic rst;
-	logic comb_oe;
-	logic ff_oe;
+	logic 		 clk;
+	logic 		 rst;
+	logic 		 comb_oe;
+	logic 		 ff_oe;
 	logic [31:0] instr;
 
 	// ALU
@@ -35,7 +36,7 @@ interface DECODER_INTF;
 	logic [31:0] alu_a, alu_b;
 
 	// RF
-	logic rf_wr;
+	logic 		 rf_wr;
     logic [4:0]  rf_wr_addr;
     logic [31:0] rf_wr_data;
 
@@ -44,20 +45,20 @@ interface DECODER_INTF;
     logic [31:0] rf_rd_data0;
     logic [31:0] rf_rd_data1;
 
-	// CACHE (need RAM)
-	logic cache_wr;
-	logic [11:0] cache_wr_addr;
-	logic [31:0] cache_wr_data;
-	
-	logic [11:0] cache_rd_addr;
-	logic [31:0] cache_rd_data;
+	// MMI
+	logic 		 mmi_wr;
+	logic [14:0] mmi_wr_addr;
+	logic [31:0] mmi_wr_data;
+	// MMO
+	logic [14:0] mmo_rd_addr;
+	logic [31:0] mmo_rd_data;
 
 	modport bus (
 		input
-			clk, rst, instr, rf_rd_data0, rf_rd_data1, cache_rd_data,
+			clk, rst, instr, rf_rd_data0, rf_rd_data1, mmo_rd_data,
 		output
 			comb_oe, ff_oe, alu_op, alu_a, alu_b, rf_wr, rf_wr_addr, rf_wr_data, rf_rd_addr0, rf_rd_addr1,
-			cache_wr, cache_wr_addr, cache_wr_data, cache_rd_addr
+			mmi_wr, mmi_wr_addr, mmi_wr_data, mmo_rd_addr
 	);
 endinterface
 
@@ -86,7 +87,7 @@ module DECODER (DECODER_INTF.bus bus);
 
 		srt_rt = 3;  // "nothing" branch
 
-		unique case (srt_op)
+		case (srt_op)
 			bus.ADD, bus.SUB, bus.MUL, bus.DIV, bus.AND, bus.OR, bus.XOR,
 			bus.SHL, bus.SHR, bus.ADDSG, bus.SUBSG, bus.MULSG, bus.DIVSG: begin
 				srt_wr_addr = bus.instr[23:19];
@@ -99,9 +100,8 @@ module DECODER (DECODER_INTF.bus bus);
 				srt_wr_addr = bus.instr[23:19];
 				srt_rd_addr0 = bus.instr[18:14];
 			end
-			bus.MEMWR, bus.MEMRD: begin
-				// !! TEMPORARILY CACHE !!
-				srt_rt = 2;  // CACHE (need RAM)
+			bus.MMWR, bus.MMRD: begin
+				srt_rt = 2;  // MMIO
 
 				srt_wr_addr = bus.instr[23:19];
 				srt_rd_addr0 = bus.instr[18:14];
@@ -149,7 +149,7 @@ module DECODER (DECODER_INTF.bus bus);
 			prd_rt <= srt_rt;
 
 			unique case (prd_rt)
-				0, 1, 2: begin  // ALU, REGFILE, CACHE (need RAM)
+				0, 1, 2: begin  // ALU, REGFILE, MMIO
 					bus.rf_rd_addr0 <= prd_rd_addr0;
 				end
 			endcase
@@ -187,7 +187,7 @@ module DECODER (DECODER_INTF.bus bus);
 					bus.rf_rd_addr1 <= drd_rd_addr1;
 				end
 				2: begin
-					bus.cache_rd_addr <= bus.rf_rd_data0[11:0];
+					bus.mmo_rd_addr <= bus.rf_rd_data0[14:0];
 				end
 			endcase
 		end
@@ -204,7 +204,7 @@ module DECODER (DECODER_INTF.bus bus);
 	
 	always_ff @(posedge bus.clk) begin
 		bus.rf_wr <= 0;
-		bus.cache_wr <= 0;
+		bus.mmi_wr <= 0;
 		
 		if (bus.rst) begin
 			drt_op <= 0;
@@ -229,27 +229,27 @@ module DECODER (DECODER_INTF.bus bus);
 					bus.alu_b <= bus.rf_rd_data1;
 				end
 				1: begin
-					if (drt_op == 14) begin
+					if (drt_op == bus.MOV) begin
 						bus.rf_wr <= 1;
 						bus.rf_wr_addr <= drt_wr_addr;
 						bus.rf_wr_data <= {9'b0, drt_imm};						
 					end
-					if (drt_op == 15) begin
+					if (drt_op == bus.MOVR) begin
 						bus.rf_wr <= 1;
 						bus.rf_wr_addr <= drt_wr_addr;
 						bus.rf_wr_data <= bus.rf_rd_data0;
 					end
 				end
-				2: begin  // CACHE (need RAM)
-					if (drt_op == 16) begin			
-						bus.cache_wr <= 1;
-						bus.cache_wr_addr <= bus.rf_rd_data0[11:0];
-						bus.cache_wr_data <= bus.rf_rd_data1;
+				2: begin  // MMI+O
+					if (drt_op == bus.MMWR) begin			
+						bus.mmi_wr <= 1;
+						bus.mmi_wr_addr <= bus.rf_rd_data0[14:0];
+						bus.mmi_wr_data <= bus.rf_rd_data1;
 					end
-					if (drt_op == 17) begin
+					if (drt_op == bus.MMRD) begin
 						bus.rf_wr <= 1;
 						bus.rf_wr_addr <= drt_wr_addr;
-						bus.rf_wr_data <= bus.cache_rd_data;
+						bus.rf_wr_data <= bus.mmo_rd_data;
 					end
 				end
 				3: ;  // no stage
