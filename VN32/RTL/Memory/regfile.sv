@@ -26,18 +26,44 @@ interface REGFILE_INTF;
     logic [4:0]  rd_addr1;
     logic [31:0] rd_data0;
     logic [31:0] rd_data1;
+    // ALU Register reading
+    logic [4:0]  alu_rd_addr0;
+    logic [4:0]  alu_rd_addr1;
+    logic [31:0] alu_rd_data0;
+    logic [31:0] alu_rd_data1;
+    // MMI+MMO Register reading
+    logic [4:0]  mmi_mmo_rd_addr0;
+    logic [4:0]  mmi_mmo_rd_addr1;
+    logic [31:0] mmi_mmo_rd_data0;
+    logic [31:0] mmi_mmo_rd_data1;
+    //  Double
+    logic [4:0]  mmi_mmo_rd_addr0_0;
+    logic [31:0] mmi_mmo_rd_data0_0;
 
     modport bus (
-        input clk, wr, wr_addr, wr_data, rd_addr0, rd_addr1,
-		output rd_data0, rd_data1
+        input
+            clk, wr, wr_addr, wr_data, rd_addr0, rd_addr1,
+            alu_rd_addr0, alu_rd_addr1,
+            mmi_mmo_rd_addr0, mmi_mmo_rd_addr1,
+            mmi_mmo_rd_addr0_0,
+		output
+            rd_data0, rd_data1,
+            alu_rd_data0, alu_rd_data1,
+            mmi_mmo_rd_data0, mmi_mmo_rd_data1,
+            mmi_mmo_rd_data0_0
 	);
 endinterface
 
 module REGFILE (REGFILE_INTF.bus bus);
     logic [31:0] r [0:31];
 
-    assign bus.rd_data0 = r[bus.rd_addr0];
-    assign bus.rd_data1 = r[bus.rd_addr1];
+    assign bus.rd_data0           = r[bus.rd_addr0];
+    assign bus.rd_data1           = r[bus.rd_addr1];
+    assign bus.alu_rd_data0       = r[bus.alu_rd_addr0];
+    assign bus.alu_rd_data1       = r[bus.alu_rd_addr1];
+    assign bus.mmi_mmo_rd_data0   = r[bus.mmi_mmo_rd_addr0];
+    assign bus.mmi_mmo_rd_data1   = r[bus.mmi_mmo_rd_addr1];
+    assign bus.mmi_mmo_rd_data0_0 = r[bus.mmi_mmo_rd_addr0_0];
 
     always_ff @(posedge bus.clk) begin
         if (bus.wr && bus.wr_addr != 0)
