@@ -1,8 +1,7 @@
 // [Interrupts Management Unit]
 //  This file describes the processor's interrupts management unit, which controlls processor sending & pending interrupts.
-//  Describe difficulty: ?/10 [★]
-//  | Reason: 
-//  | Recommendation: 
+//  Describe difficulty: 4/10 [★★★★]
+//  | Reason: routing and handshake. 
 
 // [License]
 //  [*] Copyright Dreamy-source 2026.    
