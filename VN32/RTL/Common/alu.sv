@@ -1,3 +1,4 @@
+/* verilator lint_off WIDTHTRUNC */
 // [Arithmetic Logic Unit]
 //  This file describes the processor's arithmetic and logic operations.
 //  Describe difficulty: 5/10 [★★★★★]
@@ -31,8 +32,7 @@ interface ALU_INTF;
 endinterface
 
 module ALU (ALU_INTF.bus bus);
-	logic [31:0] mul_a;
-	logic [31:0] mul_b;
+	logic [31:0] acc;
 
 	logic [32:0] div_rem;
 	logic [31:0] div_result;
@@ -41,26 +41,33 @@ module ALU (ALU_INTF.bus bus);
 	logic [32:0] div_b_shf;
 
 	always_comb begin
-		bus.oe = 0;
-		bus.dz = 0;
+		$display("stblk comb logic (we are in ALU!) a=%0d, b=%0d", bus.a, bus.b);
+		div_result = 0;
+		div_a 	   = 0;
+		div_b 	   = 0;
+		div_rem    = 0;
+		div_b_shf  = 0;
+		acc    	   = 0;
+		bus.oe 	   = 0;
+		bus.dz     = 0;
 
-		unique case (bus.op)
+		case (bus.op)
 			default: begin
 				bus.result = 0;
 				bus.oe = 1;
 			end
-			0: bus.result = bus.a + bus.b;  // add
+			0: begin
+				$display("internal stblk add op (op ADD) a=%0d, b=%0d", bus.a, bus.b);
+				bus.result = bus.a + bus.b;  // add
+				$display("internal endblk add op (op ADD) a=%0d, b=%0d, result=%0d", bus.a, bus.b, bus.result);
+			end
 			1: bus.result = bus.a - bus.b;  // sub
 			2: begin  // mul
-				mul_a = bus.a;
-				mul_b = bus.b;
-				bus.result = 0;
-
-				for (logic [4:0] i = 0; i < 32; i++) begin
-					if (mul_b[i] == 1)
-						bus.result = bus.result + mul_a;
-					mul_a = mul_a << 1;
+				acc = 0;
+				for (logic [5:0] i = 0; i < 32; i++) begin
+					if (bus.b[i] == 1) acc = acc + (bus.a << i);
 				end
+				bus.result = acc;
 			end
 			3: begin  // div
 				if (bus.b == 0) begin
