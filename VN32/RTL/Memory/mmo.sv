@@ -1,6 +1,6 @@
 // [Memory-Mapped Output]
 //  This file describes the processor's port-data memory 2 called MMO.
-//  Describe difficulty: 2/10 [★★]
+//  Describe difficulty: 1/10 [★]
 
 // [License]
 //  [*] Copyright Dreamy-source 2026.    
